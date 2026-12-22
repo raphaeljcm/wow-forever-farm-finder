@@ -1,4 +1,9 @@
-state/
-dist/
-.env
 node_modules/
+.next/
+out/
+state/
+next-env.d.ts
+*.tsbuildinfo
+.env
+.env.*
+!.env.example

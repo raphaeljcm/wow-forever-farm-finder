@@ -1,0 +1,58 @@
+@import 'tailwindcss';
+
+:root {
+  --background: #f5f3ef;
+  --card: #ffffff;
+  --foreground: #231d19;
+  --muted: #6d625a;
+  --border: #ddd6cd;
+  --accent: #a32a1c;
+  --gold: #7d5a00;
+  --up: #23703a;
+  --down: #a32a1c;
+  --uncommon: #1b7a12;
+  --rare: #0b5cad;
+  --epic: #8a35c4;
+  --legendary: #b35600;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #171311;
+    --card: #201b18;
+    --foreground: #eee7df;
+    --muted: #a89b90;
+    --border: #3a312c;
+    --accent: #e2604f;
+    --gold: #e8bd55;
+    --up: #72c588;
+    --down: #f08a7c;
+    --uncommon: #5fd64f;
+    --rare: #5ba8f5;
+    --epic: #c58af0;
+    --legendary: #ff9b3d;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-gold: var(--gold);
+  --color-up: var(--up);
+  --color-down: var(--down);
+  --color-uncommon: var(--uncommon);
+  --color-rare: var(--rare);
+  --color-epic: var(--epic);
+  --color-legendary: var(--legendary);
+}
+
+@layer base {
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}

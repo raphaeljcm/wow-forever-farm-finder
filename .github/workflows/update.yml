@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          package-manager-cache: false
+          cache: npm
       - name: Load price history
         run: |
           code=0; git ls-remote --exit-code --heads origin data >/dev/null || code=$?
@@ -34,7 +34,7 @@ jobs:
             mkdir -p state && git show FETCH_HEAD:state.json.gz > state/state.json.gz
           elif [ "$code" != 2 ]; then exit "$code"; fi # 2 = no history yet
       - name: Fetch auctions
-        run: node collect.js
+        run: npm run collect
         env:
           BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
           BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
@@ -50,10 +50,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Build pages
-        run: node build.js
+        run: |
+          npm ci
+          PAGES_BASE_PATH="/${GITHUB_REPOSITORY#*/}" npm run build
+        env:
+          REGION: ${{ vars.REGION || 'us' }}
+          NEXT_TELEMETRY_DISABLED: 1
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: dist
+          path: out
       - id: deploy
         uses: actions/deploy-pages@v5
       - name: Keep the schedule on
