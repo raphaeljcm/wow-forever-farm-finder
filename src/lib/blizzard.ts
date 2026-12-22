@@ -27,7 +27,17 @@ interface RawItem {
   sell_price?: number;
 }
 
+interface RawMedia {
+  assets?: { key: string; value: string }[];
+}
+
 const MAX_ATTEMPTS = 4;
+
+/**
+ * Many traded items are missing from Forever's own item data, so lookups fall
+ * back to Classic Era and then retail.
+ */
+const ITEM_NAMESPACES = ['static-forever', 'static-classic1x', 'static'];
 
 let token: { value: string; expires: number } | undefined;
 
@@ -117,26 +127,29 @@ export async function fetchHouse(
   return { ts: commodities.ts, auctions };
 }
 
-/**
- * Many traded items are missing from Forever's own item data, so this falls
- * back to Classic Era and then retail.
- */
-export async function fetchItem(id: number): Promise<ItemInfo | null> {
-  for (const namespace of ['static-forever', 'static-classic1x', 'static']) {
-    const response = await get(`/data/wow/item/${id}`, namespace);
-    if (response.ok) {
-      const item = (await response.json()) as RawItem;
-      return {
-        name: item.name,
-        quality: item.quality?.type ?? 'COMMON',
-        classId: item.item_class?.id ?? -1,
-        subclassId: item.item_subclass?.id ?? -1,
-        vendorPrice: item.sell_price ?? 0,
-      };
-    }
+async function getItemData<T>(path: string): Promise<T | null> {
+  for (const namespace of ITEM_NAMESPACES) {
+    const response = await get(path, namespace);
+    if (response.ok) return (await response.json()) as T;
     if (response.status !== 404 && response.status !== 403) {
-      throw new Error(`Item ${id}: HTTP ${response.status}`);
+      throw new Error(`${path}: HTTP ${response.status}`);
     }
   }
   return null;
+}
+
+/** Null when Blizzard has no data for the item in any game version. */
+export async function fetchItem(id: number): Promise<ItemInfo | null> {
+  const item = await getItemData<RawItem>(`/data/wow/item/${id}`);
+  if (!item) return null;
+
+  const media = await getItemData<RawMedia>(`/data/wow/media/item/${id}`);
+  return {
+    name: item.name,
+    quality: item.quality?.type ?? 'COMMON',
+    classId: item.item_class?.id ?? -1,
+    subclassId: item.item_subclass?.id ?? -1,
+    vendorPrice: item.sell_price ?? 0,
+    icon: media?.assets?.find(({ key }) => key === 'icon')?.value ?? null,
+  };
 }

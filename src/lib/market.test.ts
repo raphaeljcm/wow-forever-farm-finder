@@ -101,6 +101,7 @@ test('demand is explained in words', () => {
 
 test('farm value is capped by demand and drives the default order', () => {
   const base = {
+    icon: null,
     quality: 'COMMON',
     category: 'skinning' as const,
     min: 100,

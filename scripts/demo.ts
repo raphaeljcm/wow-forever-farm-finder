@@ -18,6 +18,7 @@ for (const [id, { name }] of knownItems) {
     classId: 7,
     subclassId: 0,
     vendorPrice: 5,
+    icon: null,
   });
 }
 const gear: [string, string, number][] = [
@@ -32,6 +33,7 @@ gear.forEach(([name, quality, classId], index) =>
     classId,
     subclassId: 0,
     vendorPrice: 900,
+    icon: null,
   }),
 );
 

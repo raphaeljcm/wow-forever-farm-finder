@@ -144,14 +144,15 @@ export function addSnapshot(
   return true;
 }
 
-/** New items, plus unnamed ones weekly and the rest about monthly. */
+/** New items and ones saved before icons, unnamed weekly, the rest monthly. */
 export function getItemsToLookUp(state: State, now = Date.now()) {
   const listed = new Set(
     Object.values(state.houses).flatMap(house => house.live.map(a => a[1])),
   );
   return [...listed].filter(id => {
     const item = state.items[id];
-    return !item || now - item.checked > (item.name ? 25 : 7) * DAY;
+    if (!item || (item.name && item.icon === undefined)) return true;
+    return now - item.checked > (item.name ? 25 : 7) * DAY;
   });
 }
 
@@ -174,6 +175,7 @@ export function getHouseData(state: State, houseId: number): HouseData {
     return {
       id,
       name: item?.name ?? knownItems.get(id)?.name ?? `Item ${id}`,
+      icon: item?.icon ?? null,
       quality: item?.quality ?? 'COMMON',
       category: categorize(id, item?.classId, item?.subclassId),
       vendorPrice: item?.vendorPrice ?? 0,

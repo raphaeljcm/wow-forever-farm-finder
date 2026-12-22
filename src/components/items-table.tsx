@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react';
 import { tv } from 'tailwind-variants';
 
+import { ItemIcon } from '@/components/item-icon';
 import { ItemDetails } from '@/components/item-details';
 import { categoryLabels, type FarmRow, type SortKey } from '@/lib/filters';
 import { formatChange, formatMoney, formatNumber } from '@/lib/format';
@@ -117,6 +118,7 @@ export function ItemsTable({
                       >
                         ▶
                       </span>
+                      <ItemIcon src={row.icon} className="mr-2.5" />
                       <span className={qualityColors[row.quality]}>
                         {row.name}
                       </span>

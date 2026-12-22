@@ -35,6 +35,8 @@ export interface ItemInfo {
   classId: number;
   subclassId: number;
   vendorPrice: number;
+  /** Image URL on Blizzard's servers. */
+  icon: string | null;
 }
 
 export interface House {
@@ -49,6 +51,7 @@ export interface House {
 export interface ItemRow {
   id: number;
   name: string;
+  icon: string | null;
   quality: string;
   category: Category;
   min: number;
