@@ -1,4 +1,5 @@
 import { FarmFinder } from '@/components/farm-finder';
+import { HelpDialog } from '@/components/help-dialog';
 import { HouseNav } from '@/components/house-nav';
 import { blizzard, houses } from '@/lib/config';
 import { defaultFilters, matchesCategory } from '@/lib/filters';
@@ -16,30 +17,27 @@ export function HouseView({ house }: HouseViewProps) {
     matchesCategory(row, defaultFilters.category),
   );
 
+  const dataPath = `${process.env.PAGES_BASE_PATH ?? ''}/data`;
+
   return (
     <main className="mx-auto max-w-6xl px-4 pt-6 pb-12">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Forever Farm</h1>
-        <HouseNav houses={houses} current={house.slug} />
+        <div className="flex items-center gap-2">
+          <HouseNav houses={houses} current={house.slug} />
+          <HelpDialog />
+        </div>
       </header>
 
       <FarmFinder
         key={house.slug}
         initialData={{ ...data, rows }}
         cut={house.cut}
-        dataUrl={`${process.env.PAGES_BASE_PATH ?? ''}/data/${house.slug}.json`}
+        dataUrl={`${dataPath}/${house.slug}.json`}
+        historyUrl={`${dataPath}/history/${house.slug}`}
       />
 
       <footer className="mt-4 max-w-prose space-y-2 text-[13px] text-muted">
-        <p>
-          <strong>Farm value</strong> is what your batch could bring after the{' '}
-          {Math.round(house.cut * 100)}% auction cut. It assumes you can take at
-          most a quarter of a day’s sales, so slow items don’t float to the top.{' '}
-          <strong>Price each</strong> averages the cheapest 15% of units.{' '}
-          <strong>Sold per day</strong> is estimated from listings that
-          disappear between updates; some of those were cancelled. It doesn’t
-          know how long an item takes to farm.
-        </p>
         <p>
           PvP, {blizzard.region.toUpperCase()}. Data from the Blizzard
           Battle.net API. A fan project, not affiliated with or endorsed by

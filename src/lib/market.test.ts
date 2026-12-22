@@ -4,7 +4,8 @@ import test from 'node:test';
 import { applyFilters, defaultFilters } from './filters.ts';
 import { formatMoney } from './format.ts';
 import { estimateSales, summarize } from './market.ts';
-import { addSnapshot, createState, getHouseData } from './state.ts';
+import { addSnapshot, createState, getHistory, getHouseData } from './state.ts';
+import { getDemandText } from './demand.ts';
 import type { Auction } from './types.ts';
 
 const HOUR = 3_600_000;
@@ -63,8 +64,39 @@ test('history gives daily sales and compares with earlier days', () => {
   assert.equal(add(24, []), false, 'old snapshots are ignored');
 
   add(24 * 20, [auction(4, 1, 100)]);
-  assert.equal(Object.keys(state.houses[113].days).length, 1);
-  assert.equal(state.houses[113].steps.length, 0);
+  assert.equal(state.houses[113].buckets.length, 1);
+});
+
+test('history has a point every four hours, with gaps where unlisted', () => {
+  const state = createState();
+  const add = (hours: number, auctions: Auction[]) =>
+    addSnapshot(state, 113, { ts: start + hours * HOUR, auctions });
+
+  add(0, [auction(1, 5, 100)]); // 10:00, in the 08:00 bucket
+  add(1, [auction(1, 5, 100), auction(2, 5, 300)]);
+  add(2, []); // 12:00: everything sold or cancelled
+  add(6, [auction(3, 8, 200)]); // 16:00
+
+  const history = getHistory(state, 113, 'skinning');
+  assert.deepEqual(
+    history.buckets.map(bucket => bucket.hours),
+    [1, 1, 4],
+  );
+  assert.deepEqual(history.items[LIGHT_LEATHER], [
+    [100, 8, 0],
+    [null, null, 5],
+    [200, 8, 0],
+  ]);
+  assert.deepEqual(getHistory(state, 113, 'mining').items, {});
+});
+
+test('demand is explained in words', () => {
+  const text = (soldPerDay: number | null, listed: number) =>
+    getDemandText({ soldPerDay, listed }, 48);
+  assert.match(text(60, 180), /60 sell per day.*about 3 days/);
+  assert.match(text(60, 10), /less than a day/);
+  assert.match(text(0, 181), /No sales seen in the last 48 hours/);
+  assert.match(text(null, 5), /next hourly update/);
 });
 
 test('farm value is capped by demand and drives the default order', () => {

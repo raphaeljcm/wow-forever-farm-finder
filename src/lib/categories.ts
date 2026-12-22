@@ -118,6 +118,12 @@ const materials: Partial<Record<Category, Record<number, string>>> = {
     14256: 'Felcloth',
   },
   fishing: {
+    8959: 'Raw Spinefin Halibut',
+    13757: 'Lightning Eel',
+    13888: 'Darkclaw Lobster',
+    13889: 'Raw Whitescale Salmon',
+    21071: 'Raw Sagefish',
+    21153: 'Raw Greater Sagefish',
     6291: 'Raw Brilliant Smallfish',
     6289: 'Raw Longjaw Mud Snapper',
     6303: 'Raw Slitherskin Mackerel',
@@ -189,6 +195,41 @@ export const knownItems = new Map<number, { name: string; category: Category }>(
   ),
 );
 
+/** Made by a profession, so they can't be farmed directly. */
+const crafted = new Set([
+  2996,
+  2997,
+  4305,
+  4339,
+  14048,
+  14342, // cloth
+  4231,
+  4233,
+  4236,
+  8172,
+  12810,
+  15407,
+  15409, // leather
+  3470,
+  3478,
+  3486,
+  7966,
+  12644,
+  12360,
+  12655,
+  251290, // stones and bars
+  6217,
+  6338,
+  11128,
+  11144,
+  16206,
+  20746,
+  20747, // enchanting
+]);
+
+/** Sold by vendors: thread, coal, salt and flux. */
+const vendorGoods = new Set([2320, 2321, 4291, 8343, 14341, 3857, 4289, 18567]);
+
 const TRADE_GOODS = 7;
 
 const classes: Record<number, Category> = {
@@ -212,6 +253,8 @@ export function categorize(
   classId = -1,
   subclassId = -1,
 ): Category {
+  if (crafted.has(id)) return 'crafted';
+  if (vendorGoods.has(id)) return 'materials';
   const known = knownItems.get(id);
   if (known) return known.category;
   if (classId === TRADE_GOODS) return tradeGoods[subclassId] ?? 'materials';

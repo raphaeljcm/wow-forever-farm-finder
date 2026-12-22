@@ -44,6 +44,7 @@ export const categoryLabels: Record<CategoryFilter, string> = {
   fishing: 'Fishing',
   enchanting: 'Enchanting',
   elemental: 'Elemental',
+  crafted: 'Crafted materials',
   materials: 'Other materials',
   weapons: 'Weapons',
   armor: 'Armor',

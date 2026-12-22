@@ -14,6 +14,7 @@ interface FarmFinderProps {
   initialData: HouseData;
   cut: number;
   dataUrl: string;
+  historyUrl: string;
 }
 
 const HOUR = 3_600_000;
@@ -63,7 +64,12 @@ function getCountText(count: number) {
   return count > MAX_ROWS ? `${total}, showing the first ${MAX_ROWS}` : total;
 }
 
-export function FarmFinder({ initialData, cut, dataUrl }: FarmFinderProps) {
+export function FarmFinder({
+  initialData,
+  cut,
+  dataUrl,
+  historyUrl,
+}: FarmFinderProps) {
   const { data, checkedAt } = useHouseData(dataUrl, initialData);
   const [filters, updateFilters] = useFilters();
   const rows = useMemo(
@@ -100,6 +106,9 @@ export function FarmFinder({ initialData, cut, dataUrl }: FarmFinderProps) {
         sort={filters.sort}
         direction={filters.direction}
         onSort={handleSort}
+        salesHours={data.salesHours}
+        updated={data.updated}
+        historyUrl={historyUrl}
       />
       {data.updated !== null && (
         <p className="text-muted" aria-live="polite">

@@ -1,5 +1,7 @@
+import { Fragment, useState } from 'react';
 import { tv } from 'tailwind-variants';
 
+import { ItemDetails } from '@/components/item-details';
 import { categoryLabels, type FarmRow, type SortKey } from '@/lib/filters';
 import { formatChange, formatMoney, formatNumber } from '@/lib/format';
 
@@ -9,6 +11,9 @@ interface ItemsTableProps {
   sort: SortKey;
   direction: 'asc' | 'desc';
   onSort: (key: SortKey) => void;
+  salesHours: number;
+  updated: number | null;
+  historyUrl: string;
 }
 
 const columns: [SortKey, string][] = [
@@ -45,11 +50,16 @@ export function ItemsTable({
   sort,
   direction,
   onSort,
+  salesHours,
+  updated,
+  historyUrl,
 }: ItemsTableProps) {
+  const [openId, setOpenId] = useState<number | null>(null);
+
   return (
     <div
       data-slot="items-table"
-      className="overflow-x-auto rounded-lg border border-border bg-card"
+      className="@container overflow-x-auto rounded-lg border border-border bg-card"
     >
       <table className="w-full min-w-[820px] border-collapse">
         <thead>
@@ -85,32 +95,74 @@ export function ItemsTable({
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
-          {rows.map(row => (
-            <tr key={row.id}>
-              <td className={cell({ text: true })}>
-                <span className={qualityColors[row.quality]}>{row.name}</span>
-                {row.vendorPrice > 0 &&
-                  row.vendorPrice >= row.price * (1 - cut) && (
-                    <span className="ml-2 text-xs text-down">
-                      vendor pays more
-                    </span>
-                  )}
-              </td>
-              <td className={cell({ text: true, className: 'text-muted' })}>
-                {categoryLabels[row.category]}
-              </td>
-              <td className={cell({ className: 'font-semibold text-gold' })}>
-                {formatMoney(row.farmValue)}
-              </td>
-              <td className={cell()}>{formatMoney(row.price)}</td>
-              <td className={cell()}>{formatMoney(row.min)}</td>
-              <td className={cell()}>{formatNumber(row.soldPerDay)}</td>
-              <td className={cell()}>{formatNumber(row.listed)}</td>
-              <td className={cell({ className: getChangeColor(row.vsWeek) })}>
-                {formatChange(row.vsWeek)}
-              </td>
-            </tr>
-          ))}
+          {rows.map(row => {
+            const isOpen = row.id === openId;
+            return (
+              <Fragment key={row.id}>
+                <tr
+                  data-open={isOpen || undefined}
+                  className="relative hover:bg-background data-open:border-b-0"
+                >
+                  <td className={cell({ text: true })}>
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent"
+                      onClick={() => setOpenId(isOpen ? null : row.id)}
+                    >
+                      <span
+                        aria-hidden
+                        data-open={isOpen || undefined}
+                        className="mr-2 inline-block text-xs text-muted data-open:rotate-90"
+                      >
+                        ▶
+                      </span>
+                      <span className={qualityColors[row.quality]}>
+                        {row.name}
+                      </span>
+                    </button>
+                    {row.vendorPrice > 0 &&
+                      row.vendorPrice >= row.price * (1 - cut) && (
+                        <span className="ml-2 text-xs text-down">
+                          vendor pays more
+                        </span>
+                      )}
+                  </td>
+                  <td className={cell({ text: true, className: 'text-muted' })}>
+                    {categoryLabels[row.category]}
+                  </td>
+                  <td
+                    className={cell({ className: 'font-semibold text-gold' })}
+                  >
+                    {formatMoney(row.farmValue)}
+                  </td>
+                  <td className={cell()}>{formatMoney(row.price)}</td>
+                  <td className={cell()}>{formatMoney(row.min)}</td>
+                  <td className={cell()}>{formatNumber(row.soldPerDay)}</td>
+                  <td className={cell()}>{formatNumber(row.listed)}</td>
+                  <td
+                    className={cell({ className: getChangeColor(row.vsWeek) })}
+                  >
+                    {formatChange(row.vsWeek)}
+                  </td>
+                </tr>
+                {isOpen && (
+                  <tr className="border-t-0">
+                    <td colSpan={columns.length} className="p-0">
+                      <div className="sticky left-0 w-[100cqw]">
+                        <ItemDetails
+                          row={row}
+                          salesHours={salesHours}
+                          updated={updated}
+                          historyUrl={historyUrl}
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
+            );
+          })}
         </tbody>
       </table>
     </div>

@@ -6,6 +6,7 @@ export type Category =
   | 'fishing'
   | 'enchanting'
   | 'elemental'
+  | 'crafted'
   | 'materials'
   | 'weapons'
   | 'armor'
@@ -58,6 +59,18 @@ export interface ItemRow {
   soldPerDay: number | null;
   /** Change against the past week's average. Null without earlier days. */
   vsWeek: number | null;
+}
+
+/** One item in one bucket: price, units listed, units sold. Null if absent. */
+export type HistoryPoint =
+  [price: number | null, listed: number | null, sold: number] | null;
+
+export interface History {
+  bucketHours: number;
+  /** `hours` is how much of the bucket has a sales estimate. */
+  buckets: { start: number; hours: number }[];
+  /** Aligned with `buckets`. */
+  items: Record<string, HistoryPoint[]>;
 }
 
 export interface HouseData {

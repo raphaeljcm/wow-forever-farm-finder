@@ -4,7 +4,7 @@ import { horde, houses } from '../src/lib/config.ts';
 import { addSnapshot, createState, saveState } from '../src/lib/state.ts';
 import type { Auction, ItemInfo } from '../src/lib/types.ts';
 
-const HOURS = 48;
+const HOURS = 7 * 24;
 const HOUR = 3_600_000;
 
 let seed = 7;

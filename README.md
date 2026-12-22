@@ -48,4 +48,4 @@ Playing in Europe? Add a repository *variable* named `REGION` with the value `eu
 | `src/components/` | the interface |
 | `.github/workflows/update.yml` | the hourly job |
 
-The history lives in one file on the `data` branch: three days of sales estimates and a week of average prices.
+The history lives in one file on the `data` branch: a week of prices and estimated sales for every item, with a point every four hours.

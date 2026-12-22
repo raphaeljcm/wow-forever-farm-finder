@@ -1,11 +1,18 @@
 // Everything remembered between hourly runs, in one small compressed file.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
 
 import { categorize, knownItems } from './categories.ts';
 import { estimateSales, MAX_GAP_HOURS, summarize } from './market.ts';
-import type { Auction, HouseData, ItemInfo, Snapshot } from './types.ts';
+import type {
+  Auction,
+  Category,
+  History,
+  HouseData,
+  ItemInfo,
+  Snapshot,
+} from './types.ts';
 
 type StoredAuction = [
   id: number,
@@ -15,13 +22,25 @@ type StoredAuction = [
   timeLeft: string,
 ];
 
+type BucketItem = [
+  priceSum: number,
+  listedSum: number,
+  snapshots: number,
+  sold: number,
+];
+
+/** Four hours of snapshots, summed up. A week of these is the history. */
+interface Bucket {
+  start: number;
+  /** Hours covered by sales estimates. */
+  hours: number;
+  items: Record<string, BucketItem>;
+}
+
 interface HouseState {
   ts: number;
   live: StoredAuction[];
-  /** Estimated sales between consecutive snapshots. */
-  steps: { ts: number; hours: number; sold: Record<string, number> }[];
-  /** Price sum and count per item, per UTC day. */
-  days: Record<string, Record<string, [sum: number, count: number]>>;
+  buckets: Bucket[];
 }
 
 export interface State {
@@ -32,12 +51,12 @@ export interface State {
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
+const BUCKET_HOURS = 4;
+const BUCKET = BUCKET_HOURS * HOUR;
 const SALES_WINDOW = 3 * DAY;
-const PRICE_WINDOW = 7 * DAY;
+const HISTORY_WINDOW = 7 * DAY;
 
 const file = path.join(process.cwd(), 'state', 'state.json.gz');
-
-const toDay = (ts: number) => new Date(ts).toISOString().slice(0, 10);
 
 export const createState = (demo = false): State => ({
   demo,
@@ -45,15 +64,22 @@ export const createState = (demo = false): State => ({
   items: {},
 });
 
+let cached: { modified: number; state: State } | undefined;
+
 export function loadState(): State {
-  try {
-    return JSON.parse(gunzipSync(readFileSync(file)).toString()) as State;
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-      return createState();
-    }
-    throw error;
+  const modified = statSync(file, { throwIfNoEntry: false })?.mtimeMs;
+  if (modified === undefined) return createState();
+
+  // The build reads this once per page and data file.
+  if (cached?.modified !== modified) {
+    const state = JSON.parse(
+      gunzipSync(readFileSync(file)).toString(),
+    ) as State;
+    // Files saved before the history existed have no buckets.
+    for (const house of Object.values(state.houses)) house.buckets ??= [];
+    cached = { modified, state };
   }
+  return cached.state;
 }
 
 export function saveState(state: State) {
@@ -86,31 +112,35 @@ export function addSnapshot(
   const house = state.houses[houseId];
   if (house && ts <= house.ts) return false;
 
-  const steps = house?.steps ?? [];
-  if (house) {
-    const hours = (ts - house.ts) / HOUR;
-    if (hours <= MAX_GAP_HOURS) {
-      const sold = estimateSales(house.live.map(unpack), auctions, hours);
-      steps.push({ ts, hours, sold: Object.fromEntries(sold) });
+  const start = Math.floor(ts / BUCKET) * BUCKET;
+  const buckets = (house?.buckets ?? []).filter(
+    bucket => bucket.start > ts - HISTORY_WINDOW,
+  );
+  let bucket = buckets.at(-1);
+  if (bucket?.start !== start) {
+    bucket = { start, hours: 0, items: {} };
+    buckets.push(bucket);
+  }
+  const { items } = bucket;
+
+  for (const [id, { price, listed }] of summarize(auctions)) {
+    const item = (items[id] ??= [0, 0, 0, 0]);
+    item[0] += price;
+    item[1] += listed;
+    item[2]++;
+  }
+
+  const hours = house ? (ts - house.ts) / HOUR : Infinity;
+  if (house && hours <= MAX_GAP_HOURS) {
+    bucket.hours += hours;
+    const sold = estimateSales(house.live.map(unpack), auctions, hours);
+    for (const [id, units] of sold) {
+      const item = (items[id] ??= [0, 0, 0, 0]);
+      item[3] += units;
     }
   }
 
-  const days = house?.days ?? {};
-  const today = (days[toDay(ts)] ??= {});
-  for (const [item, { price }] of summarize(auctions)) {
-    const [sum, count] = today[item] ?? [0, 0];
-    today[item] = [sum + price, count + 1];
-  }
-
-  const oldestDay = toDay(ts - PRICE_WINDOW);
-  state.houses[houseId] = {
-    ts,
-    live: auctions.map(pack),
-    steps: steps.filter(step => step.ts > ts - SALES_WINDOW),
-    days: Object.fromEntries(
-      Object.entries(days).filter(([day]) => day >= oldestDay),
-    ),
-  };
+  state.houses[houseId] = { ts, live: auctions.map(pack), buckets };
   return true;
 }
 
@@ -131,24 +161,15 @@ export function getHouseData(state: State, houseId: number): HouseData {
     return { demo: state.demo, updated: null, salesHours: 0, rows: [] };
   }
 
-  const salesHours = house.steps.reduce((sum, step) => sum + step.hours, 0);
-  const sold: Record<string, number> = {};
-  for (const step of house.steps) {
-    for (const [item, units] of Object.entries(step.sold)) {
-      sold[item] = (sold[item] ?? 0) + units;
-    }
-  }
-
-  const today = toDay(house.ts);
-  const pastDays = Object.entries(house.days)
-    .filter(([day]) => day < today)
-    .map(([, prices]) => prices);
+  const recent = house.buckets.filter(b => b.start > house.ts - SALES_WINDOW);
+  const salesHours = recent.reduce((sum, bucket) => sum + bucket.hours, 0);
+  const past = house.buckets.filter(b => b.start <= house.ts - DAY);
 
   const rows = [...summarize(house.live.map(unpack))].map(([id, summary]) => {
     const item = state.items[id];
-    const past = pastDays.flatMap(prices => (prices[id] ? [prices[id]] : []));
-    const count = past.reduce((n, day) => n + day[1], 0);
-    const average = past.reduce((n, day) => n + day[0], 0) / count;
+    const sold = recent.reduce((n, b) => n + (b.items[id]?.[3] ?? 0), 0);
+    const priceSum = past.reduce((n, b) => n + (b.items[id]?.[0] ?? 0), 0);
+    const priceCount = past.reduce((n, b) => n + (b.items[id]?.[2] ?? 0), 0);
 
     return {
       id,
@@ -157,14 +178,53 @@ export function getHouseData(state: State, houseId: number): HouseData {
       category: categorize(id, item?.classId, item?.subclassId),
       vendorPrice: item?.vendorPrice ?? 0,
       soldPerDay: salesHours
-        ? Math.round(((sold[id] ?? 0) / salesHours) * 240) / 10
+        ? Math.round((sold / salesHours) * 240) / 10
         : null,
-      vsWeek: count
-        ? Math.round((summary.price / average - 1) * 100) / 100
+      vsWeek: priceCount
+        ? Math.round((summary.price / (priceSum / priceCount) - 1) * 100) / 100
         : null,
       ...summary,
     };
   });
 
   return { demo: state.demo, updated: house.ts, salesHours, rows };
+}
+
+/** A week of prices and sales for every item of one type. */
+export function getHistory(
+  state: State,
+  houseId: number,
+  category: Category,
+): History {
+  const buckets = state.houses[houseId]?.buckets ?? [];
+  const ids = new Set(buckets.flatMap(bucket => Object.keys(bucket.items)));
+  const items: History['items'] = {};
+
+  for (const id of ids) {
+    const info = state.items[id];
+    const itemCategory = categorize(
+      Number(id),
+      info?.classId,
+      info?.subclassId,
+    );
+    if (itemCategory !== category) continue;
+
+    items[id] = buckets.map(bucket => {
+      const item = bucket.items[id];
+      if (!item) return null;
+      const [priceSum, listedSum, snapshots, sold] = item;
+      if (snapshots === 0) return [null, null, sold];
+      return [
+        Math.round(priceSum / snapshots),
+        Math.round(listedSum / snapshots),
+        sold,
+      ];
+    });
+  }
+
+  return {
+    bucketHours: BUCKET_HOURS,
+    buckets: buckets.map(({ start, hours }) => ({ start, hours })),
+    items,
+  };
 }
