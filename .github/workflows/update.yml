@@ -1,7 +1,9 @@
 name: Update prices
 on:
   schedule:
-    - cron: '23 * * * *' # hourly; GitHub is busiest on the hour itself
+    # Blizzard publishes around :15. The second start covers for GitHub, which
+    # sometimes skips a scheduled run.
+    - cron: '23,53 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
