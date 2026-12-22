@@ -6,6 +6,8 @@ import { formatMoney } from './format.ts';
 import { estimateSales, summarize } from './market.ts';
 import { addSnapshot, createState, getHistory, getHouseData } from './state.ts';
 import { getDemandText } from './demand.ts';
+import { en } from './messages/en.ts';
+import { pt } from './messages/pt.ts';
 import type { Auction } from './types.ts';
 
 const HOUR = 3_600_000;
@@ -92,15 +94,20 @@ test('history has a point every four hours, with gaps where unlisted', () => {
 
 test('demand is explained in words', () => {
   const text = (soldPerDay: number | null, listed: number) =>
-    getDemandText({ soldPerDay, listed }, 48);
+    getDemandText({ soldPerDay, listed }, 48, en);
   assert.match(text(60, 180), /60 sell per day.*about 3 days/);
   assert.match(text(60, 10), /less than a day/);
   assert.match(text(0, 181), /No sales seen in the last 48 hours/);
   assert.match(text(null, 5), /next hourly update/);
+  assert.equal(
+    getDemandText({ soldPerDay: 1200, listed: 1200 }, 48, pt),
+    'Cerca de 1.200 vendidos por dia. Nesse ritmo, os 1.200 à venda agora sairiam em cerca de 1 dia.',
+  );
 });
 
 test('farm value is capped by demand and drives the default order', () => {
   const base = {
+    namePt: null,
     icon: null,
     quality: 'COMMON',
     category: 'skinning' as const,
@@ -113,7 +120,7 @@ test('farm value is capped by demand and drives the default order', () => {
     { ...base, id: 1, name: 'Slow', price: 1000, soldPerDay: 4 },
     { ...base, id: 2, name: 'Fast', price: 100, soldPerDay: 4000 },
   ];
-  const result = applyFilters(rows, defaultFilters, 0.05);
+  const result = applyFilters(rows, defaultFilters, 0.05, 'en');
   assert.deepEqual(
     result.map(row => [row.name, row.farmValue]),
     [
@@ -124,8 +131,36 @@ test('farm value is capped by demand and drives the default order', () => {
 });
 
 test('money reads like the game', () => {
-  assert.equal(formatMoney(21_650), '2g 16s');
-  assert.equal(formatMoney(4_752), '47s 52c');
-  assert.equal(formatMoney(12_345_678), '1,234g');
-  assert.equal(formatMoney(0), '0c');
+  assert.equal(formatMoney(21_650, 'en-US'), '2g 16s');
+  assert.equal(formatMoney(4_752, 'en-US'), '47s 52c');
+  assert.equal(formatMoney(12_345_678, 'en-US'), '1,234g');
+  assert.equal(formatMoney(0, 'en-US'), '0c');
+});
+
+test('items are shown in the chosen language and found in both', () => {
+  const row = {
+    id: 1,
+    name: 'Healing Potion',
+    namePt: 'Poção de Cura',
+    icon: null,
+    quality: 'COMMON',
+    category: 'consumables' as const,
+    min: 1,
+    price: 1,
+    listed: 1,
+    vendorPrice: 0,
+    soldPerDay: 1,
+    vsWeek: null,
+  };
+  const find = (search: string, locale: 'en' | 'pt') =>
+    applyFilters(
+      [row],
+      { ...defaultFilters, category: 'all', search },
+      0.05,
+      locale,
+    ).map(item => item.name);
+
+  assert.deepEqual(find('pocao', 'en'), ['Healing Potion']);
+  assert.deepEqual(find('healing', 'pt'), ['Poção de Cura']);
+  assert.deepEqual(find('sword', 'pt'), []);
 });

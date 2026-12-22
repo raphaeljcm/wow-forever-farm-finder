@@ -18,6 +18,7 @@ for (const [id, { name }] of knownItems) {
     classId: 7,
     subclassId: 0,
     vendorPrice: 5,
+    namePt: null,
     icon: null,
   });
 }
@@ -33,6 +34,7 @@ gear.forEach(([name, quality, classId], index) =>
     classId,
     subclassId: 0,
     vendorPrice: 900,
+    namePt: null,
     icon: null,
   }),
 );

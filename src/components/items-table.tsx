@@ -3,7 +3,8 @@ import { tv } from 'tailwind-variants';
 
 import { ItemIcon } from '@/components/item-icon';
 import { ItemDetails } from '@/components/item-details';
-import { categoryLabels, type FarmRow, type SortKey } from '@/lib/filters';
+import { useLocale } from '@/hooks/use-locale';
+import type { FarmRow, SortKey } from '@/lib/filters';
 import { formatChange, formatMoney, formatNumber } from '@/lib/format';
 
 interface ItemsTableProps {
@@ -17,15 +18,15 @@ interface ItemsTableProps {
   historyUrl: string;
 }
 
-const columns: [SortKey, string][] = [
-  ['name', 'Item'],
-  ['category', 'Type'],
-  ['farmValue', 'Farm value'],
-  ['price', 'Price each'],
-  ['min', 'Cheapest'],
-  ['soldPerDay', 'Sold per day'],
-  ['listed', 'Listed'],
-  ['vsWeek', 'vs. week'],
+const columns: SortKey[] = [
+  'name',
+  'category',
+  'farmValue',
+  'price',
+  'min',
+  'soldPerDay',
+  'listed',
+  'vsWeek',
 ];
 
 const cell = tv({
@@ -55,6 +56,7 @@ export function ItemsTable({
   updated,
   historyUrl,
 }: ItemsTableProps) {
+  const { t } = useLocale();
   const [openId, setOpenId] = useState<number | null>(null);
 
   return (
@@ -65,7 +67,7 @@ export function ItemsTable({
       <table className="w-full min-w-[820px] border-collapse">
         <thead>
           <tr className="border-b border-border">
-            {columns.map(([key, label]) => {
+            {columns.map(key => {
               const isSorted = sort === key;
               const order = direction === 'asc' ? 'ascending' : 'descending';
               return (
@@ -83,7 +85,7 @@ export function ItemsTable({
                     className="text-[13px] font-medium text-muted focus-visible:outline-2 focus-visible:outline-accent data-active:font-semibold data-active:text-foreground"
                     onClick={() => onSort(key)}
                   >
-                    {label}
+                    {t.columns[key]}
                     {isSorted && (
                       <span aria-hidden>
                         {direction === 'asc' ? ' ↑' : ' ↓'}
@@ -126,22 +128,24 @@ export function ItemsTable({
                     {row.vendorPrice > 0 &&
                       row.vendorPrice >= row.price * (1 - cut) && (
                         <span className="ml-2 text-xs text-down">
-                          vendor pays more
+                          {t.vendorPaysMore}
                         </span>
                       )}
                   </td>
                   <td className={cell({ text: true, className: 'text-muted' })}>
-                    {categoryLabels[row.category]}
+                    {t.categories[row.category]}
                   </td>
                   <td
                     className={cell({ className: 'font-semibold text-gold' })}
                   >
-                    {formatMoney(row.farmValue)}
+                    {formatMoney(row.farmValue, t.tag)}
                   </td>
-                  <td className={cell()}>{formatMoney(row.price)}</td>
-                  <td className={cell()}>{formatMoney(row.min)}</td>
-                  <td className={cell()}>{formatNumber(row.soldPerDay)}</td>
-                  <td className={cell()}>{formatNumber(row.listed)}</td>
+                  <td className={cell()}>{formatMoney(row.price, t.tag)}</td>
+                  <td className={cell()}>{formatMoney(row.min, t.tag)}</td>
+                  <td className={cell()}>
+                    {formatNumber(row.soldPerDay, t.tag)}
+                  </td>
+                  <td className={cell()}>{formatNumber(row.listed, t.tag)}</td>
                   <td
                     className={cell({ className: getChangeColor(row.vsWeek) })}
                   >

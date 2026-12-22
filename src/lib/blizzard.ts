@@ -20,7 +20,8 @@ interface RawGear extends RawAuction {
 }
 
 interface RawItem {
-  name: string;
+  /** By language, because requests don't ask for a single one. */
+  name: Record<string, string>;
   quality?: { type: string };
   item_class?: { id: number };
   item_subclass?: { id: number };
@@ -71,7 +72,7 @@ async function getToken() {
 }
 
 async function get(path: string, namespace: string) {
-  const query = `namespace=${namespace}-${blizzard.region}&locale=en_US`;
+  const query = `namespace=${namespace}-${blizzard.region}`;
 
   for (let attempt = 1; ; attempt++) {
     const response = await fetch(`${blizzard.apiUrl}${path}?${query}`, {
@@ -145,7 +146,8 @@ export async function fetchItem(id: number): Promise<ItemInfo | null> {
 
   const media = await getItemData<RawMedia>(`/data/wow/media/item/${id}`);
   return {
-    name: item.name,
+    name: item.name.en_US,
+    namePt: item.name.pt_BR ?? null,
     quality: item.quality?.type ?? 'COMMON',
     classId: item.item_class?.id ?? -1,
     subclassId: item.item_subclass?.id ?? -1,

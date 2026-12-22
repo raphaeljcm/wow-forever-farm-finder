@@ -1,10 +1,10 @@
-export function formatMoney(copper: number) {
+export function formatMoney(copper: number, tag: string) {
   const total = Math.round(copper);
   const gold = Math.floor(total / 10_000);
   const silver = Math.floor((total % 10_000) / 100);
   const rest = total % 100;
 
-  if (gold >= 100) return `${formatNumber(gold)}g`;
+  if (gold >= 100) return `${formatNumber(gold, tag)}g`;
   if (total === 0) return '0c';
 
   const parts = [];
@@ -14,10 +14,10 @@ export function formatMoney(copper: number) {
   return parts.join(' ');
 }
 
-export function formatNumber(value: number | null) {
+export function formatNumber(value: number | null, tag: string) {
   if (value === null) return '–';
   if (value > 0 && value < 1) return '<1';
-  return Math.round(value).toLocaleString('en-US');
+  return Math.round(value).toLocaleString(tag);
 }
 
 export function formatChange(value: number | null) {

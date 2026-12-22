@@ -1,5 +1,7 @@
 import type { PointerEvent } from 'react';
 
+import { useLocale } from '@/hooks/use-locale';
+
 export interface ChartPoint {
   start: number;
   value: number | null;
@@ -19,11 +21,15 @@ interface HistoryChartProps {
 
 const HOUR = 3_600_000;
 
-const formatTime = (time: number) =>
-  new Date(time).toLocaleString([], { weekday: 'short', hour: 'numeric' });
+const formatTime = (time: number, tag: string) =>
+  new Date(time).toLocaleString(tag, {
+    weekday: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
 
-const formatDay = (time: number) =>
-  new Date(time).toLocaleDateString([], { month: 'short', day: 'numeric' });
+const formatDay = (time: number, tag: string) =>
+  new Date(time).toLocaleDateString(tag, { month: 'short', day: 'numeric' });
 
 function getDomain(values: number[], type: HistoryChartProps['type']) {
   const max = Math.max(...values, 0);
@@ -45,6 +51,7 @@ export function HistoryChart({
   hovered,
   onHover,
 }: HistoryChartProps) {
+  const { t } = useLocale();
   const values = points.flatMap(({ value }) => (value === null ? [] : [value]));
   const { min, max } = getDomain(values, type);
 
@@ -86,7 +93,7 @@ export function HistoryChart({
               <strong className="text-foreground">
                 {format(hoveredPoint.value)}
               </strong>{' '}
-              {formatTime(hoveredPoint.start)}
+              {formatTime(hoveredPoint.start, t.tag)}
             </>
           ) : (
             summary
@@ -162,8 +169,8 @@ export function HistoryChart({
         </div>
         <span />
         <div className="mt-1 flex justify-between" aria-hidden>
-          <span>{formatDay(first)}</span>
-          <span>{formatDay(points[points.length - 1].start)}</span>
+          <span>{formatDay(first, t.tag)}</span>
+          <span>{formatDay(points[points.length - 1].start, t.tag)}</span>
         </div>
       </div>
 
@@ -172,7 +179,7 @@ export function HistoryChart({
         <tbody>
           {points.map(({ start, value }) => (
             <tr key={start}>
-              <th scope="row">{formatTime(start)}</th>
+              <th scope="row">{formatTime(start, t.tag)}</th>
               <td>{format(value)}</td>
             </tr>
           ))}

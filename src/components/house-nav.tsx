@@ -1,6 +1,9 @@
+'use client';
+
 import Link from 'next/link';
 
 import { buttonVariants } from '@/components/button';
+import { useLocale } from '@/hooks/use-locale';
 import type { House } from '@/lib/types';
 
 interface HouseNavProps {
@@ -9,10 +12,11 @@ interface HouseNavProps {
 }
 
 export function HouseNav({ houses, current }: HouseNavProps) {
+  const { t } = useLocale();
   return (
     <nav
       data-slot="house-nav"
-      aria-label="Auction house"
+      aria-label={t.auctionHouse}
       className="flex gap-2"
     >
       {houses.map(house => (

@@ -1,30 +1,27 @@
 import { Button } from '@/components/button';
 import { Input } from '@/components/input';
-import {
-  categoryLabels,
-  type CategoryFilter,
-  type Filters,
-} from '@/lib/filters';
+import { useLocale } from '@/hooks/use-locale';
+import { categoryFilters, type Filters } from '@/lib/filters';
 
 interface FilterBarProps {
   filters: Filters;
   onChange: (changes: Partial<Filters>) => void;
 }
 
-const categories = Object.entries(categoryLabels) as [CategoryFilter, string][];
-
 export function FilterBar({ filters, onChange }: FilterBarProps) {
+  const { t } = useLocale();
+
   return (
     <div data-slot="filter-bar" className="space-y-3">
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Type">
-        {categories.map(([category, label]) => (
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t.type}>
+        {categoryFilters.map(category => (
           <Button
             key={category}
             active={filters.category === category}
             aria-pressed={filters.category === category}
             onClick={() => onChange({ category })}
           >
-            {label}
+            {t.categories[category]}
           </Button>
         ))}
       </div>
@@ -32,14 +29,14 @@ export function FilterBar({ filters, onChange }: FilterBarProps) {
       <div className="flex flex-wrap items-center gap-3">
         <Input
           type="search"
-          placeholder="Search items"
-          aria-label="Search items"
+          placeholder={t.search}
+          aria-label={t.search}
           className="min-w-0 flex-[1_1_200px]"
           value={filters.search}
           onChange={event => onChange({ search: event.target.value })}
         />
         <label className="flex items-center gap-1.5 text-muted">
-          Units I’d farm
+          {t.units}
           <Input
             type="number"
             min={1}
@@ -49,7 +46,7 @@ export function FilterBar({ filters, onChange }: FilterBarProps) {
           />
         </label>
         <label className="flex items-center gap-1.5 text-muted">
-          Min sold per day
+          {t.minSold}
           <Input
             type="number"
             min={0}

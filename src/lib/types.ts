@@ -14,6 +14,8 @@ export type Category =
   | 'consumables'
   | 'other';
 
+export type Locale = 'en' | 'pt';
+
 export interface Auction {
   id: number;
   item: number;
@@ -31,6 +33,8 @@ export interface Snapshot {
 
 export interface ItemInfo {
   name: string;
+  /** Brazilian Portuguese. Null if Blizzard has no translation. */
+  namePt: string | null;
   quality: string;
   classId: number;
   subclassId: number;
@@ -51,6 +55,8 @@ export interface House {
 export interface ItemRow {
   id: number;
   name: string;
+  /** Null when there is no translation, or it is the same. */
+  namePt: string | null;
   icon: string | null;
   quality: string;
   category: Category;

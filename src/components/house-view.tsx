@@ -1,6 +1,8 @@
 import { FarmFinder } from '@/components/farm-finder';
 import { HelpDialog } from '@/components/help-dialog';
 import { HouseNav } from '@/components/house-nav';
+import { LanguageToggle } from '@/components/language-toggle';
+import { SiteFooter } from '@/components/site-footer';
 import { blizzard, houses } from '@/lib/config';
 import { defaultFilters, matchesCategory } from '@/lib/filters';
 import { getHouseData, loadState } from '@/lib/state';
@@ -23,8 +25,9 @@ export function HouseView({ house }: HouseViewProps) {
     <main className="mx-auto max-w-6xl px-4 pt-6 pb-12">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Forever Farm</h1>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <HouseNav houses={houses} current={house.slug} />
+          <LanguageToggle />
           <HelpDialog />
         </div>
       </header>
@@ -37,13 +40,7 @@ export function HouseView({ house }: HouseViewProps) {
         historyUrl={`${dataPath}/history/${house.slug}`}
       />
 
-      <footer className="mt-4 max-w-prose space-y-2 text-[13px] text-muted">
-        <p>
-          PvP, {blizzard.region.toUpperCase()}. Data from the Blizzard
-          Battle.net API. A fan project, not affiliated with or endorsed by
-          Blizzard Entertainment.
-        </p>
-      </footer>
+      <SiteFooter region={blizzard.region.toUpperCase()} />
     </main>
   );
 }

@@ -7,7 +7,9 @@ import { ItemsTable } from '@/components/items-table';
 import { Note } from '@/components/note';
 import { useFilters } from '@/hooks/use-filters';
 import { useHouseData } from '@/hooks/use-house-data';
+import { useLocale } from '@/hooks/use-locale';
 import { applyFilters, type SortKey } from '@/lib/filters';
+import type { Messages } from '@/lib/messages/en';
 import type { HouseData } from '@/lib/types';
 
 interface FarmFinderProps {
@@ -22,46 +24,34 @@ const MAX_ROWS = 300;
 const STALE_HOURS = 4;
 const STEADY_SALES_HOURS = 12;
 
-function getNotes(data: HouseData, checkedAt: number | null) {
-  if (data.updated === null) return ['No prices yet.'];
+function getNotes(data: HouseData, checkedAt: number | null, t: Messages) {
+  if (data.updated === null) return [t.noPrices];
 
   const notes = [];
   const age = checkedAt ? (checkedAt - data.updated) / HOUR : 0;
-  if (data.demo) {
-    notes.push(
-      'Demo numbers. These prices are invented, so don’t farm by them.',
-    );
-  }
-  if (age > STALE_HOURS) {
-    notes.push(
-      `These prices are ${Math.round(age)} hours old. The hourly update may have stopped.`,
-    );
-  }
+  if (data.demo) notes.push(t.demo);
+  if (age > STALE_HOURS) notes.push(t.stale(Math.round(age)));
   if (data.salesHours === 0) {
-    notes.push(
-      'Sales aren’t known until the second update, about an hour after the first. Until then, farm value leans on how many are listed.',
-    );
+    notes.push(t.salesUnknown);
   } else if (data.salesHours < STEADY_SALES_HOURS) {
-    notes.push(
-      `Sales are based on only ${Math.max(1, Math.round(data.salesHours))} h so far. They get steadier after a day.`,
-    );
+    notes.push(t.salesEarly(Math.max(1, Math.round(data.salesHours))));
   }
   return notes;
 }
 
-function formatUpdated(updated: number, isInBrowser: boolean) {
+function formatUpdated(updated: number, isInBrowser: boolean, tag: string) {
   const date = new Date(updated);
   // The built page can't know the visitor's time zone.
   if (!isInBrowser) {
     return `${date.toISOString().slice(0, 16).replace('T', ' ')} UTC`;
   }
-  return date.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+  return date.toLocaleString(tag, { dateStyle: 'medium', timeStyle: 'short' });
 }
 
-function getCountText(count: number) {
-  if (count === 0) return 'Nothing matches these filters.';
-  const total = `${count.toLocaleString('en-US')} items`;
-  return count > MAX_ROWS ? `${total}, showing the first ${MAX_ROWS}` : total;
+function getCountText(count: number, t: Messages) {
+  if (count === 0) return t.noMatches;
+  if (count > MAX_ROWS) return t.itemCountLimited(count, MAX_ROWS);
+  return t.itemCount(count);
 }
 
 export function FarmFinder({
@@ -71,10 +61,11 @@ export function FarmFinder({
   historyUrl,
 }: FarmFinderProps) {
   const { data, checkedAt } = useHouseData(dataUrl, initialData);
+  const { locale, t } = useLocale();
   const [filters, updateFilters] = useFilters();
   const rows = useMemo(
-    () => applyFilters(data.rows, filters, cut),
-    [data.rows, filters, cut],
+    () => applyFilters(data.rows, filters, cut, locale),
+    [data.rows, filters, cut, locale],
   );
 
   function handleSort(sort: SortKey) {
@@ -92,10 +83,10 @@ export function FarmFinder({
     <div data-slot="farm-finder" className="mt-1 space-y-4">
       {data.updated !== null && (
         <p className="text-muted">
-          Prices from {formatUpdated(data.updated, checkedAt !== null)}
+          {t.pricesFrom(formatUpdated(data.updated, checkedAt !== null, t.tag))}
         </p>
       )}
-      {getNotes(data, checkedAt).map(note => (
+      {getNotes(data, checkedAt, t).map(note => (
         <Note key={note}>{note}</Note>
       ))}
 
@@ -112,7 +103,7 @@ export function FarmFinder({
       />
       {data.updated !== null && (
         <p className="text-muted" aria-live="polite">
-          {getCountText(rows.length)}
+          {getCountText(rows.length, t)}
         </p>
       )}
     </div>

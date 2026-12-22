@@ -1,4 +1,4 @@
-import type { Category, ItemRow } from './types.ts';
+import type { Category, ItemRow, Locale } from './types.ts';
 
 export type CategoryFilter = Category | 'gathering' | 'all';
 
@@ -35,24 +35,25 @@ export const defaultFilters: Filters = {
   minSold: '0',
 };
 
-export const categoryLabels: Record<CategoryFilter, string> = {
-  gathering: 'All gathering',
-  skinning: 'Skinning',
-  herbalism: 'Herbalism',
-  mining: 'Mining',
-  cloth: 'Tailoring cloth',
-  fishing: 'Fishing',
-  enchanting: 'Enchanting',
-  elemental: 'Elemental',
-  crafted: 'Crafted materials',
-  materials: 'Other materials',
-  weapons: 'Weapons',
-  armor: 'Armor',
-  recipes: 'Recipes',
-  consumables: 'Consumables',
-  other: 'Other',
-  all: 'Everything',
-};
+/** In the order they are shown. */
+export const categoryFilters: CategoryFilter[] = [
+  'gathering',
+  'skinning',
+  'herbalism',
+  'mining',
+  'cloth',
+  'fishing',
+  'enchanting',
+  'elemental',
+  'crafted',
+  'materials',
+  'weapons',
+  'armor',
+  'recipes',
+  'consumables',
+  'other',
+  'all',
+];
 
 const gathering = new Set<Category>([
   'skinning',
@@ -94,12 +95,28 @@ function compare(
   return direction === 'asc' ? order : -order;
 }
 
+/** Lets "pocao" find "Poção". */
+const normalize = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
+
+/** Items can be found by their name in either language. */
+function matchesSearch({ name, namePt }: ItemRow, search: string) {
+  return (
+    normalize(name).includes(search) ||
+    (namePt !== null && normalize(namePt).includes(search))
+  );
+}
+
 export function applyFilters(
   rows: ItemRow[],
   filters: Filters,
   cut: number,
+  locale: Locale,
 ): FarmRow[] {
-  const search = filters.search.trim().toLowerCase();
+  const search = normalize(filters.search.trim());
   const units = Math.max(1, Number(filters.units) || 1);
   const minSold = Math.max(0, Number(filters.minSold) || 0);
 
@@ -107,9 +124,13 @@ export function applyFilters(
     .filter(
       row =>
         matchesCategory(row, filters.category) &&
-        row.name.toLowerCase().includes(search) &&
+        matchesSearch(row, search) &&
         (row.soldPerDay ?? 0) >= minSold,
     )
-    .map(row => ({ ...row, farmValue: getFarmValue(row, cut, units) }))
+    .map(row => ({
+      ...row,
+      name: locale === 'pt' ? (row.namePt ?? row.name) : row.name,
+      farmValue: getFarmValue(row, cut, units),
+    }))
     .sort((a, b) => compare(a, b, filters));
 }
