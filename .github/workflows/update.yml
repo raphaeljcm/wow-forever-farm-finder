@@ -1,0 +1,65 @@
+name: Update prices
+on:
+  schedule:
+    - cron: '23 * * * *' # hourly; GitHub is busiest on the hour itself
+  workflow_dispatch:
+  push:
+    branches: [main]
+concurrency:
+  group: update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write # save the price history to the "data" branch
+      pages: write
+      id-token: write
+      actions: write # keep the schedule switched on
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Load price history
+        run: |
+          code=0; git ls-remote --exit-code --heads origin data >/dev/null || code=$?
+          if [ "$code" = 0 ]; then
+            git fetch --depth 1 origin data
+            mkdir -p state && git show FETCH_HEAD:state.json.gz > state/state.json.gz
+          elif [ "$code" != 2 ]; then exit "$code"; fi # 2 = no history yet
+      - name: Fetch auctions
+        run: node collect.js
+        env:
+          BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
+          BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
+          REGION: ${{ vars.REGION || 'us' }}
+      - name: Save price history
+        # Always a single commit, so the repository doesn't grow every hour.
+        run: |
+          tmp=$(mktemp -d); cp state/state.json.gz "$tmp/"
+          git -C "$tmp" init -q -b data
+          git -C "$tmp" add state.json.gz
+          git -C "$tmp" -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Latest price history"
+          git -C "$tmp" -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push -qf "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" data
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Build pages
+        run: node build.js
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - id: deploy
+        uses: actions/deploy-pages@v5
+      - name: Keep the schedule on
+        # GitHub pauses schedules in repositories that go quiet for 60 days.
+        if: github.event_name == 'schedule'
+        continue-on-error: true
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/update.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
