@@ -1,0 +1,1 @@
+self.__SSG_MANIFEST=new Set(["\u002Fdata\u002F[file]","\u002Fdata\u002Fhistory\u002F[file]"]);self.__SSG_MANIFEST_CB&&self.__SSG_MANIFEST_CB()

@@ -1,0 +1,174 @@
+=== npm ci
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 375 packages, and audited 382 packages in 9s
+
+155 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+--- exit 0
+=== npm run lint:fix
+
+> wow-forever-farm-finder@2.0.0 lint:fix
+> eslint . --fix
+
+--- exit 0
+=== npm run format
+
+> wow-forever-farm-finder@2.0.0 format
+> prettier --write .
+
+[90m.github/workflows/bootstrap.yml[39m 20ms (unchanged)
+[90m.github/workflows/check.yml[39m 4ms (unchanged)
+[90m.github/workflows/update.yml[39m 10ms (unchanged)
+[90m.vscode/extensions.json[39m 13ms (unchanged)
+[90m.vscode/settings.json[39m 3ms (unchanged)
+[90meslint.config.mjs[39m 85ms (unchanged)
+[90mnext.config.ts[39m 41ms (unchanged)
+[90mpackage.json[39m 2ms (unchanged)
+[90mpostcss.config.mjs[39m 2ms (unchanged)
+[90mprettier.config.mjs[39m 3ms (unchanged)
+[90mscripts/collect.ts[39m 23ms (unchanged)
+[90mscripts/demo.ts[39m 21ms (unchanged)
+[90msrc/app/blackwater/page.tsx[39m 8ms (unchanged)
+[90msrc/app/data/[file]/route.ts[39m 10ms (unchanged)
+[90msrc/app/data/history/[file]/route.ts[39m 11ms (unchanged)
+[90msrc/app/globals.css[39m 18ms (unchanged)
+[90msrc/app/layout.tsx[39m 9ms (unchanged)
+[90msrc/app/page.tsx[39m 2ms (unchanged)
+[90msrc/components/button.tsx[39m 9ms (unchanged)
+[90msrc/components/category-filter.tsx[39m 7ms (unchanged)
+[90msrc/components/demand-badge.tsx[39m 5ms (unchanged)
+[90msrc/components/farm-finder.tsx[39m 17ms (unchanged)
+[90msrc/components/filter-bar.tsx[39m 6ms (unchanged)
+[90msrc/components/help-dialog.tsx[39m 15ms (unchanged)
+[90msrc/components/history-chart.tsx[39m 23ms (unchanged)
+[90msrc/components/house-nav.tsx[39m 5ms (unchanged)
+[90msrc/components/house-view.tsx[39m 6ms (unchanged)
+[90msrc/components/input.tsx[39m 3ms (unchanged)
+[90msrc/components/item-cards.tsx[39m 7ms (unchanged)
+[90msrc/components/item-details.tsx[39m 11ms (unchanged)
+[90msrc/components/item-icon.tsx[39m 4ms (unchanged)
+[90msrc/components/item-name.tsx[39m 4ms (unchanged)
+[90msrc/components/item-sheet.tsx[39m 9ms (unchanged)
+[90msrc/components/items-table.tsx[39m 13ms (unchanged)
+[90msrc/components/language-toggle.tsx[39m 5ms (unchanged)
+[90msrc/components/note.tsx[39m 3ms (unchanged)
+[90msrc/components/price-change.tsx[39m 4ms (unchanged)
+[90msrc/components/site-footer.tsx[39m 2ms (unchanged)
+[90msrc/components/sort-select.tsx[39m 5ms (unchanged)
+[90msrc/components/wowhead-link.tsx[39m 4ms (unchanged)
+[90msrc/components/wowhead-pin.tsx[39m 3ms (unchanged)
+[90msrc/hooks/use-filters.ts[39m 6ms (unchanged)
+[90msrc/hooks/use-house-data.ts[39m 5ms (unchanged)
+[90msrc/hooks/use-item-history.ts[39m 9ms (unchanged)
+[90msrc/hooks/use-locale.ts[39m 7ms (unchanged)
+[90msrc/hooks/use-media-query.ts[39m 3ms (unchanged)
+[90msrc/lib/blizzard.ts[39m 22ms (unchanged)
+[90msrc/lib/categories.ts[39m 12ms (unchanged)
+[90msrc/lib/config.ts[39m 4ms (unchanged)
+[90msrc/lib/demand.ts[39m 4ms (unchanged)
+[90msrc/lib/filters.ts[39m 11ms (unchanged)
+[90msrc/lib/format.ts[39m 6ms (unchanged)
+[90msrc/lib/market.test.ts[39m 25ms (unchanged)
+[90msrc/lib/market.ts[39m 8ms (unchanged)
+[90msrc/lib/messages/en.ts[39m 11ms (unchanged)
+[90msrc/lib/messages/pt.ts[39m 7ms (unchanged)
+[90msrc/lib/skills.ts[39m 4ms (unchanged)
+[90msrc/lib/state.ts[39m 22ms (unchanged)
+[90msrc/lib/types.ts[39m 4ms (unchanged)
+[90mtsconfig.json[39m 2ms (unchanged)
+--- exit 0
+=== npm run lint
+
+> wow-forever-farm-finder@2.0.0 lint
+> eslint . --max-warnings 0
+
+--- exit 0
+=== npm run format:check
+
+> wow-forever-farm-finder@2.0.0 format:check
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+--- exit 0
+=== npm run typecheck
+
+> wow-forever-farm-finder@2.0.0 typecheck
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+--- exit 0
+=== npm test
+
+> wow-forever-farm-finder@2.0.0 test
+> node --test "src/**/*.test.ts"
+
+✔ price averages the cheapest 15% of units (1.178661ms)
+✔ sales skip possible expiries and overpriced cancellations (0.19284ms)
+✔ history gives daily sales and compares with earlier days (0.693252ms)
+✔ history has a point every four hours, with gaps where unlisted (0.543086ms)
+✔ demand is explained in words (14.6472ms)
+✔ farm value is capped by demand and drives the default order (0.483507ms)
+✔ money reads like the game (0.209365ms)
+✔ items are shown in the chosen language and found in both (0.3125ms)
+✔ demand levels follow how long the listed units would last (0.211037ms)
+✔ required skill is approximate only for skinning (0.240121ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 136.72545
+--- exit 0
+=== npm run demo
+
+> wow-forever-farm-finder@2.0.0 demo
+> node scripts/demo.ts
+
+Demo prices are ready. Start the app with: npm run dev
+--- exit 0
+=== npm run build
+
+> wow-forever-farm-finder@2.0.0 build
+> next build
+
+▲ Next.js 16.5.3 (Turbopack)
+✓ Running next.config.ts took 34ms
+⚠ No build cache found. Please configure build caching for faster rebuilds. Read more: https://nextjs.org/docs/messages/no-cache
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 2.3s
+  Running TypeScript ...
+  Finished TypeScript in 2.0s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/34) ...
+  Generating static pages using 3 workers (8/34) 
+  Generating static pages using 3 workers (16/34) 
+  Generating static pages using 3 workers (25/34) 
+✓ Generating static pages using 3 workers (34/34) in 374ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /blackwater
+├   /data/[file]
+│ ├ ● /data/horde.json
+│ └ ● /data/blackwater.json
+└   /data/history/[file]
+  ├ ● /data/history/horde-skinning.json
+  ├ ● /data/history/horde-herbalism.json
+  ├ ● /data/history/horde-mining.json
+  └ ● [+25 more paths]
+
+
+○  (Static)  prerendered as static content
+●  (SSG)     prerendered as static HTML (uses generateStaticParams)
+
+--- exit 0
