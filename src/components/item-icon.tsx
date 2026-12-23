@@ -15,7 +15,14 @@ export function ItemIcon({ src, size = 24, className }: ItemIconProps) {
     className,
   );
 
-  if (!src) return <span data-slot="item-icon" className={classes} style={{ width: size, height: size }} />;
+  if (!src)
+    return (
+      <span
+        data-slot="item-icon"
+        className={classes}
+        style={{ width: size, height: size }}
+      />
+    );
   return (
     <Image
       data-slot="item-icon"

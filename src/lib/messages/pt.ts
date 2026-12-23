@@ -59,7 +59,6 @@ export const pt: Messages = {
     vsWeek: 'vs. semana',
   },
   vendorPaysMore: 'NPC paga mais',
-  where: 'Onde',
   whereToGet: 'Onde conseguir, no Wowhead',
   opensInNewTab: 'abre em uma nova aba',
   needsSkill: (profession, skill) => `Exige ${profession} ${skill}`,
@@ -103,7 +102,7 @@ export const pt: Messages = {
     steps: [
       'Escolha o que seu personagem consegue farmar, como Esfolamento ou Mineração.',
       'Olhe o topo da lista. Ela é ordenada por valor de farm.',
-      'Abra um item para ver se as pessoas estão comprando, como o preço variou na última semana e onde conseguir, no Wowhead.',
+      'Abra um item para ver se as pessoas estão comprando, como o preço variou na última semana e onde conseguir, no Wowhead. Na tabela, o pino de mapa leva direto para lá.',
     ],
     columnsTitle: 'O que as colunas significam',
     columns: {

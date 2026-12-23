@@ -36,8 +36,15 @@ export function ItemDetails({
     <div data-slot="item-details" className="space-y-4 px-3.5 pt-1 pb-5">
       <p className="max-w-prose">{getDemandText(row, salesHours, t)}</p>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-        <WowheadLink itemId={row.id} itemName={row.name} className={buttonVariants({ className: 'text-foreground no-underline max-lg:w-full max-lg:text-center' })}>
-          {t.whereToGet}
+        <WowheadLink
+          itemId={row.id}
+          itemName={row.name}
+          className={buttonVariants({
+            className:
+              'text-foreground no-underline max-lg:w-full max-lg:text-center',
+          })}
+        >
+          {t.whereToGet} <span aria-hidden>↗</span>
         </WowheadLink>
         {row.skill !== null && (
           <span className="text-muted">

@@ -22,7 +22,7 @@ export function HouseView({ house }: HouseViewProps) {
   const dataPath = `${process.env.PAGES_BASE_PATH ?? ''}/data`;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pt-6 pb-12">
+    <main className="mx-auto max-w-7xl px-4 pt-6 pb-12">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Forever Farm</h1>
         <div className="flex flex-wrap items-center gap-2">

@@ -6,6 +6,7 @@ import { useLocale } from '@/hooks/use-locale';
 interface WowheadLinkProps {
   itemId: number;
   itemName: string;
+  title?: string;
   className?: string;
   children: ReactNode;
 }
@@ -18,6 +19,7 @@ const sites = {
 export function WowheadLink({
   itemId,
   itemName,
+  title,
   className,
   children,
 }: WowheadLinkProps) {
@@ -28,6 +30,7 @@ export function WowheadLink({
       href={`${sites[locale]}/item=${itemId}`}
       target="_blank"
       rel="noreferrer"
+      title={title}
       className={twMerge(
         'text-muted underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-accent',
         className,
@@ -38,7 +41,6 @@ export function WowheadLink({
         {' '}
         {itemName} ({t.opensInNewTab})
       </span>
-      <span aria-hidden> ↗</span>
     </a>
   );
 }

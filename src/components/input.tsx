@@ -9,7 +9,7 @@ export function Input({ className, ...props }: InputProps) {
       data-slot="input"
       className={twMerge(
         // 16px on phones, or iOS zooms in when the input gets focus.
-        'text-base lg:text-[15px] rounded-md border border-border bg-card px-3 py-1.5 placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent',
+        'rounded-md border border-border bg-card px-3 py-1.5 text-base placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent lg:text-[15px]',
         className,
       )}
       {...props}

@@ -44,7 +44,7 @@ export function ItemCards({
             >
               <ItemIcon src={row.icon} size={40} />
               <span className="min-w-0 flex-1">
-                <ItemName row={row} className="line-clamp-2 leading-snug" />
+                <ItemName row={row} className="leading-snug" />
                 <span className="mt-0.5 flex flex-wrap gap-x-3 text-[13px] text-muted">
                   <span>
                     {t.categories[row.category]}

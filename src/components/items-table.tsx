@@ -5,7 +5,7 @@ import { ItemIcon } from '@/components/item-icon';
 import { ItemDetails } from '@/components/item-details';
 import { ItemName } from '@/components/item-name';
 import { PriceChange } from '@/components/price-change';
-import { WowheadLink } from '@/components/wowhead-link';
+import { WowheadPin } from '@/components/wowhead-pin';
 import { useLocale } from '@/hooks/use-locale';
 import {
   isBetterAtVendor,
@@ -13,11 +13,7 @@ import {
   type FarmRow,
   type SortKey,
 } from '@/lib/filters';
-import {
-  formatMoney,
-  formatNumber,
-  formatSkill,
-} from '@/lib/format';
+import { formatMoney, formatNumber, formatSkill } from '@/lib/format';
 
 interface ItemsTableProps {
   rows: FarmRow[];
@@ -31,7 +27,7 @@ interface ItemsTableProps {
 }
 
 const cell = tv({
-  base: 'px-3.5 py-2 text-right whitespace-nowrap tabular-nums',
+  base: 'px-3 py-2 text-right whitespace-nowrap tabular-nums',
   variants: { text: { true: 'text-left' } },
 });
 
@@ -53,7 +49,7 @@ export function ItemsTable({
       data-slot="items-table"
       className="@container overflow-x-auto rounded-lg border border-border bg-card"
     >
-      <table className="w-full min-w-[960px] border-collapse">
+      <table className="w-full min-w-[900px] border-collapse">
         <thead>
           <tr className="border-b border-border">
             {sortKeys.map(key => {
@@ -84,7 +80,6 @@ export function ItemsTable({
                 </th>
               );
             })}
-            <th scope="col" className={cell({ className: 'text-[13px] font-medium text-muted' })}>{t.where}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
@@ -113,11 +108,12 @@ export function ItemsTable({
                       <ItemIcon src={row.icon} className="mr-2.5" />
                       <ItemName row={row} />
                     </button>
+                    <WowheadPin itemId={row.id} itemName={row.name} />
                     {isBetterAtVendor(row, cut) && (
-                        <span className="ml-2 text-xs text-down">
-                          {t.vendorPaysMore}
-                        </span>
-                      )}
+                      <span className="ml-2 text-xs text-down">
+                        {t.vendorPaysMore}
+                      </span>
+                    )}
                   </td>
                   <td className={cell({ text: true, className: 'text-muted' })}>
                     {t.categories[row.category]}
@@ -134,14 +130,13 @@ export function ItemsTable({
                     {formatNumber(row.soldPerDay, t.tag)}
                   </td>
                   <td className={cell()}>{formatNumber(row.listed, t.tag)}</td>
-                  <td className={cell()}><PriceChange value={row.vsWeek} /></td>
                   <td className={cell()}>
-                    <WowheadLink itemId={row.id} itemName={row.name} className="relative z-10">Wowhead</WowheadLink>
+                    <PriceChange value={row.vsWeek} />
                   </td>
                 </tr>
                 {isOpen && (
                   <tr className="border-t-0">
-                    <td colSpan={sortKeys.length + 1} className="p-0">
+                    <td colSpan={sortKeys.length} className="p-0">
                       <div className="sticky left-0 w-[100cqw]">
                         <ItemDetails
                           row={row}

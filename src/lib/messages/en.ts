@@ -59,7 +59,6 @@ export const en = {
     vsWeek: 'vs. week',
   },
   vendorPaysMore: 'vendor pays more',
-  where: 'Where',
   whereToGet: 'Where to get it on Wowhead',
   opensInNewTab: 'opens in a new tab',
   needsSkill: (profession: string, skill: string) =>
@@ -102,7 +101,7 @@ export const en = {
     steps: [
       'Pick what your character can farm, like Skinning or Mining.',
       'Look at the top of the list. It’s sorted by farm value.',
-      'Open an item to see if people are buying it, how its price moved over the past week, and where to get it on Wowhead.',
+      'Open an item to see if people are buying it, how its price moved over the past week, and where to get it on Wowhead. In the table, the map pin goes straight there.',
     ],
     columnsTitle: 'What the columns mean',
     columns: {
