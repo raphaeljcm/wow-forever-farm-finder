@@ -56,3 +56,10 @@
     cursor: pointer;
   }
 }
+
+/* Keeps the list still behind an open sheet or guide. */
+@media (width < 64rem) {
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+}

@@ -50,6 +50,7 @@ export const en = {
   columns: {
     name: 'Item',
     category: 'Type',
+    skill: 'Skill',
     farmValue: 'Farm value',
     price: 'Price each',
     min: 'Cheapest',
@@ -58,6 +59,20 @@ export const en = {
     vsWeek: 'vs. week',
   },
   vendorPaysMore: 'vendor pays more',
+  whereToGet: 'Where to get it on Wowhead',
+  opensInNewTab: 'opens in a new tab',
+  needsSkill: (profession: string, skill: string) =>
+    `Needs ${profession} ${skill}`,
+  each: (price: string) => `${price} each`,
+  demandLevels: {
+    fast: 'Sells fast',
+    steady: 'Sells steadily',
+    slow: 'Sells slowly',
+  },
+  sortBy: 'Sort by',
+  ascending: 'Lowest first',
+  descending: 'Highest first',
+  close: 'Close',
 
   demandUnknown:
     'We’ll know whether people are buying this after the next hourly update.',
@@ -86,10 +101,12 @@ export const en = {
     steps: [
       'Pick what your character can farm, like Skinning or Mining.',
       'Look at the top of the list. It’s sorted by farm value.',
-      'Click an item to see if people are buying it, and how its price moved over the past week.',
+      'Open an item to see if people are buying it, how its price moved over the past week, and where to get it on Wowhead. In the table, the map pin goes straight there.',
     ],
     columnsTitle: 'What the columns mean',
     columns: {
+      skill:
+        'The profession level you need to gather it. Skinning is approximate (~), because it depends on the beast’s level.',
       farmValue:
         'What you could make by farming this item now, after the auction house’s cut. Start here: higher is better.',
       price: 'What one unit realistically sells for right now.',

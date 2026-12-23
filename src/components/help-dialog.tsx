@@ -8,6 +8,7 @@ import { useLocale } from '@/hooks/use-locale';
 const SEEN_KEY = 'forever-farm:help-seen';
 
 const columns = [
+  'skill',
   'farmValue',
   'price',
   'min',
