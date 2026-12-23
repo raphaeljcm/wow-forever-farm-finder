@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { applyFilters, defaultFilters } from './filters.ts';
-import { formatMoney } from './format.ts';
+import { formatMoney, formatSkill } from './format.ts';
+import { getSkill } from './skills.ts';
 import { estimateSales, summarize } from './market.ts';
 import { addSnapshot, createState, getHistory, getHouseData } from './state.ts';
-import { getDemandText } from './demand.ts';
+import { getDemandLevel, getDemandText } from './demand.ts';
 import { en } from './messages/en.ts';
 import { pt } from './messages/pt.ts';
 import type { Auction } from './types.ts';
@@ -111,6 +112,7 @@ test('farm value is capped by demand and drives the default order', () => {
     icon: null,
     quality: 'COMMON',
     category: 'skinning' as const,
+    skill: null,
     min: 100,
     listed: 50,
     vendorPrice: 0,
@@ -145,6 +147,7 @@ test('items are shown in the chosen language and found in both', () => {
     icon: null,
     quality: 'COMMON',
     category: 'consumables' as const,
+    skill: null,
     min: 1,
     price: 1,
     listed: 1,
@@ -163,4 +166,24 @@ test('items are shown in the chosen language and found in both', () => {
   assert.deepEqual(find('pocao', 'en'), ['Healing Potion']);
   assert.deepEqual(find('healing', 'pt'), ['Poção de Cura']);
   assert.deepEqual(find('sword', 'pt'), []);
+});
+
+test('demand levels follow how long the listed units would last', () => {
+  const level = (soldPerDay: number | null, listed: number) =>
+    getDemandLevel({ soldPerDay, listed });
+  assert.equal(level(100, 80), 'fast');
+  assert.equal(level(100, 400), 'steady');
+  assert.equal(level(100, 900), 'slow');
+  assert.equal(level(0, 10), 'slow');
+  assert.equal(level(null, 10), null);
+});
+
+test('required skill is approximate only for skinning', () => {
+  assert.equal(getSkill(4625), 205, 'Firebloom');
+  assert.equal(getSkill(13468), 300, 'Black Lotus');
+  assert.equal(getSkill(2589), null, 'Linen Cloth');
+  assert.equal(formatSkill({ skill: 205, category: 'herbalism' }), '205');
+  assert.equal(formatSkill({ skill: 150, category: 'skinning' }), '~150');
+  assert.equal(formatSkill({ skill: 1, category: 'skinning' }), '1');
+  assert.equal(formatSkill({ skill: null, category: 'cloth' }), '–');
 });

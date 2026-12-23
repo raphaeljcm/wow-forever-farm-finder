@@ -1,10 +1,12 @@
 import { useState } from 'react';
 
+import { buttonVariants } from '@/components/button';
 import { HistoryChart } from '@/components/history-chart';
+import { WowheadLink } from '@/components/wowhead-link';
 import { useLocale } from '@/hooks/use-locale';
 import { useItemHistory } from '@/hooks/use-item-history';
 import { getDemandText } from '@/lib/demand';
-import { formatMoney, formatNumber } from '@/lib/format';
+import { formatMoney, formatNumber, formatSkill } from '@/lib/format';
 import type { ItemRow } from '@/lib/types';
 
 interface ItemDetailsProps {
@@ -33,6 +35,16 @@ export function ItemDetails({
   return (
     <div data-slot="item-details" className="space-y-4 px-3.5 pt-1 pb-5">
       <p className="max-w-prose">{getDemandText(row, salesHours, t)}</p>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <WowheadLink itemId={row.id} itemName={row.name} className={buttonVariants({ className: 'text-foreground no-underline max-lg:w-full max-lg:text-center' })}>
+          {t.whereToGet}
+        </WowheadLink>
+        {row.skill !== null && (
+          <span className="text-muted">
+            {t.needsSkill(t.categories[row.category], formatSkill(row))}
+          </span>
+        )}
+      </div>
 
       {history.status === 'loading' && (
         <p className="text-muted">{t.historyLoading}</p>

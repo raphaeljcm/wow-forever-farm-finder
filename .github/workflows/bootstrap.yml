@@ -1,0 +1,33 @@
+name: Temporary check
+on:
+  push:
+    branches: [item-history]
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: |
+          set +e; L=bootstrap.log
+          run() { echo "=== $*" >> $L; "$@" >> $L 2>&1; echo "--- exit $?" >> $L; }
+          run npm ci
+          run npm run lint:fix
+          run npm run format
+          run npm run lint
+          run npm run format:check
+          run npm run typecheck
+          run npm test
+          run npm run demo
+          export PAGES_BASE_PATH="/${GITHUB_REPOSITORY#*/}" NEXT_TELEMETRY_DISABLED=1
+          run npm run build
+          git checkout -q -b item-history-result
+          git add -A; git add -f out bootstrap.log
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm result
+          git push -qf origin item-history-result

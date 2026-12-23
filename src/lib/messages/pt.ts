@@ -50,6 +50,7 @@ export const pt: Messages = {
   columns: {
     name: 'Item',
     category: 'Tipo',
+    skill: 'Perícia',
     farmValue: 'Valor de farm',
     price: 'Preço unitário',
     min: 'Mais barato',
@@ -58,6 +59,20 @@ export const pt: Messages = {
     vsWeek: 'vs. semana',
   },
   vendorPaysMore: 'NPC paga mais',
+  where: 'Onde',
+  whereToGet: 'Onde conseguir, no Wowhead',
+  opensInNewTab: 'abre em uma nova aba',
+  needsSkill: (profession, skill) => `Exige ${profession} ${skill}`,
+  each: price => `${price} cada`,
+  demandLevels: {
+    fast: 'Vende rápido',
+    steady: 'Vende bem',
+    slow: 'Vende devagar',
+  },
+  sortBy: 'Ordenar por',
+  ascending: 'Menor primeiro',
+  descending: 'Maior primeiro',
+  close: 'Fechar',
 
   demandUnknown:
     'Depois da próxima atualização vai dar para saber se as pessoas estão comprando este item.',
@@ -88,10 +103,12 @@ export const pt: Messages = {
     steps: [
       'Escolha o que seu personagem consegue farmar, como Esfolamento ou Mineração.',
       'Olhe o topo da lista. Ela é ordenada por valor de farm.',
-      'Clique em um item para ver se as pessoas estão comprando e como o preço variou na última semana.',
+      'Abra um item para ver se as pessoas estão comprando, como o preço variou na última semana e onde conseguir, no Wowhead.',
     ],
     columnsTitle: 'O que as colunas significam',
     columns: {
+      skill:
+        'O nível de profissão que você precisa para coletar. Em Esfolamento é aproximado (~), porque depende do nível da fera.',
       farmValue:
         'Quanto você poderia ganhar farmando este item agora, já sem a taxa da casa de leilões. Comece por aqui: quanto maior, melhor.',
       price: 'Por quanto uma unidade realmente vende agora.',

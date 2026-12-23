@@ -5,6 +5,7 @@ export type CategoryFilter = Category | 'gathering' | 'all';
 export type SortKey =
   | 'name'
   | 'category'
+  | 'skill'
   | 'farmValue'
   | 'price'
   | 'min'
@@ -21,6 +22,18 @@ export interface Filters {
   units: string;
   minSold: string;
 }
+
+export const sortKeys: SortKey[] = [
+  'name',
+  'category',
+  'skill',
+  'farmValue',
+  'price',
+  'min',
+  'soldPerDay',
+  'listed',
+  'vsWeek',
+];
 
 export interface FarmRow extends ItemRow {
   farmValue: number;
@@ -78,6 +91,11 @@ export function matchesCategory(row: ItemRow, filter: CategoryFilter) {
 export function getFarmValue(row: ItemRow, cut: number, units: number) {
   const sellable = (row.soldPerDay ?? row.listed) * MARKET_SHARE;
   return row.price * (1 - cut) * Math.min(units, sellable);
+}
+
+/** Whether an NPC pays at least what a sale here would bring. */
+export function isBetterAtVendor(row: ItemRow, cut: number) {
+  return row.vendorPrice > 0 && row.vendorPrice >= row.price * (1 - cut);
 }
 
 function compare(

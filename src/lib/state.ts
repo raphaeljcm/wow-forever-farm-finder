@@ -4,6 +4,7 @@ import path from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
 
 import { categorize, knownItems } from './categories.ts';
+import { getSkill } from './skills.ts';
 import { estimateSales, MAX_GAP_HOURS, summarize } from './market.ts';
 import type {
   Auction,
@@ -181,6 +182,7 @@ export function getHouseData(state: State, houseId: number): HouseData {
       icon: item?.icon ?? null,
       quality: item?.quality ?? 'COMMON',
       category: categorize(id, item?.classId, item?.subclassId),
+      skill: getSkill(id),
       vendorPrice: item?.vendorPrice ?? 0,
       soldPerDay: salesHours
         ? Math.round((sold / salesHours) * 240) / 10

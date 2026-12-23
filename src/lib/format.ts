@@ -1,3 +1,5 @@
+import type { ItemRow } from './types.ts';
+
 export function formatMoney(copper: number, tag: string) {
   const total = Math.round(copper);
   const gold = Math.floor(total / 10_000);
@@ -24,4 +26,13 @@ export function formatChange(value: number | null) {
   if (value === null) return '–';
   const percent = Math.round(value * 100);
   return `${percent > 0 ? '+' : ''}${percent}%`;
+}
+
+/** Skinning levels are approximate, except for the very first ones. */
+export function formatSkill({
+  skill,
+  category,
+}: Pick<ItemRow, 'skill' | 'category'>) {
+  if (skill === null) return '–';
+  return category === 'skinning' && skill > 1 ? `~${skill}` : `${skill}`;
 }

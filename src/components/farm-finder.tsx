@@ -2,12 +2,16 @@
 
 import { useMemo } from 'react';
 
+import { CategoryFilter } from '@/components/category-filter';
 import { FilterBar } from '@/components/filter-bar';
+import { ItemCards } from '@/components/item-cards';
 import { ItemsTable } from '@/components/items-table';
+import { SortSelect } from '@/components/sort-select';
 import { Note } from '@/components/note';
 import { useFilters } from '@/hooks/use-filters';
 import { useHouseData } from '@/hooks/use-house-data';
 import { useLocale } from '@/hooks/use-locale';
+import { useMediaQuery } from '@/hooks/use-media-query';
 import { applyFilters, type SortKey } from '@/lib/filters';
 import type { Messages } from '@/lib/messages/en';
 import type { HouseData } from '@/lib/types';
@@ -19,6 +23,7 @@ interface FarmFinderProps {
   historyUrl: string;
 }
 
+const DESKTOP = '(min-width: 64rem)';
 const HOUR = 3_600_000;
 const MAX_ROWS = 300;
 const STALE_HOURS = 4;
@@ -63,10 +68,14 @@ export function FarmFinder({
   const { data, checkedAt } = useHouseData(dataUrl, initialData);
   const { locale, t } = useLocale();
   const [filters, updateFilters] = useFilters();
+  // Null in the built page: it holds both layouts and CSS hides one.
+  const isDesktop = useMediaQuery(DESKTOP);
   const rows = useMemo(
     () => applyFilters(data.rows, filters, cut, locale),
     [data.rows, filters, cut, locale],
   );
+
+  const visibleRows = rows.slice(0, MAX_ROWS);
 
   function handleSort(sort: SortKey) {
     if (sort === filters.sort) {
@@ -90,17 +99,42 @@ export function FarmFinder({
         <Note key={note}>{note}</Note>
       ))}
 
-      <FilterBar filters={filters} onChange={updateFilters} />
-      <ItemsTable
-        rows={rows.slice(0, MAX_ROWS)}
-        cut={cut}
-        sort={filters.sort}
-        direction={filters.direction}
-        onSort={handleSort}
-        salesHours={data.salesHours}
-        updated={data.updated}
-        historyUrl={historyUrl}
+      <CategoryFilter
+        value={filters.category}
+        onChange={category => updateFilters({ category })}
       />
+      <FilterBar filters={filters} onChange={updateFilters} />
+
+      {isDesktop !== false && (
+        <div className="max-lg:hidden">
+          <ItemsTable
+            rows={visibleRows}
+            cut={cut}
+            sort={filters.sort}
+            direction={filters.direction}
+            onSort={handleSort}
+            salesHours={data.salesHours}
+            updated={data.updated}
+            historyUrl={historyUrl}
+          />
+        </div>
+      )}
+      {isDesktop !== true && (
+        <div className="space-y-3 lg:hidden">
+          <SortSelect
+            sort={filters.sort}
+            direction={filters.direction}
+            onSort={handleSort}
+          />
+          <ItemCards
+            rows={visibleRows}
+            cut={cut}
+            salesHours={data.salesHours}
+            updated={data.updated}
+            historyUrl={historyUrl}
+          />
+        </div>
+      )}
       {data.updated !== null && (
         <p className="text-muted" aria-live="polite">
           {getCountText(rows.length, t)}

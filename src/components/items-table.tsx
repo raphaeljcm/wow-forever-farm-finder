@@ -3,9 +3,21 @@ import { tv } from 'tailwind-variants';
 
 import { ItemIcon } from '@/components/item-icon';
 import { ItemDetails } from '@/components/item-details';
+import { ItemName } from '@/components/item-name';
+import { PriceChange } from '@/components/price-change';
+import { WowheadLink } from '@/components/wowhead-link';
 import { useLocale } from '@/hooks/use-locale';
-import type { FarmRow, SortKey } from '@/lib/filters';
-import { formatChange, formatMoney, formatNumber } from '@/lib/format';
+import {
+  isBetterAtVendor,
+  sortKeys,
+  type FarmRow,
+  type SortKey,
+} from '@/lib/filters';
+import {
+  formatMoney,
+  formatNumber,
+  formatSkill,
+} from '@/lib/format';
 
 interface ItemsTableProps {
   rows: FarmRow[];
@@ -18,33 +30,10 @@ interface ItemsTableProps {
   historyUrl: string;
 }
 
-const columns: SortKey[] = [
-  'name',
-  'category',
-  'farmValue',
-  'price',
-  'min',
-  'soldPerDay',
-  'listed',
-  'vsWeek',
-];
-
 const cell = tv({
   base: 'px-3.5 py-2 text-right whitespace-nowrap tabular-nums',
   variants: { text: { true: 'text-left' } },
 });
-
-const qualityColors: Record<string, string> = {
-  UNCOMMON: 'text-uncommon',
-  RARE: 'text-rare',
-  EPIC: 'text-epic',
-  LEGENDARY: 'text-legendary',
-};
-
-function getChangeColor(change: number | null) {
-  if (!change) return undefined;
-  return change > 0 ? 'text-up' : 'text-down';
-}
 
 export function ItemsTable({
   rows,
@@ -64,10 +53,10 @@ export function ItemsTable({
       data-slot="items-table"
       className="@container overflow-x-auto rounded-lg border border-border bg-card"
     >
-      <table className="w-full min-w-[820px] border-collapse">
+      <table className="w-full min-w-[960px] border-collapse">
         <thead>
           <tr className="border-b border-border">
-            {columns.map(key => {
+            {sortKeys.map(key => {
               const isSorted = sort === key;
               const order = direction === 'asc' ? 'ascending' : 'descending';
               return (
@@ -95,6 +84,7 @@ export function ItemsTable({
                 </th>
               );
             })}
+            <th scope="col" className={cell({ className: 'text-[13px] font-medium text-muted' })}>{t.where}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
@@ -121,12 +111,9 @@ export function ItemsTable({
                         ▶
                       </span>
                       <ItemIcon src={row.icon} className="mr-2.5" />
-                      <span className={qualityColors[row.quality]}>
-                        {row.name}
-                      </span>
+                      <ItemName row={row} />
                     </button>
-                    {row.vendorPrice > 0 &&
-                      row.vendorPrice >= row.price * (1 - cut) && (
+                    {isBetterAtVendor(row, cut) && (
                         <span className="ml-2 text-xs text-down">
                           {t.vendorPaysMore}
                         </span>
@@ -135,6 +122,7 @@ export function ItemsTable({
                   <td className={cell({ text: true, className: 'text-muted' })}>
                     {t.categories[row.category]}
                   </td>
+                  <td className={cell()}>{formatSkill(row)}</td>
                   <td
                     className={cell({ className: 'font-semibold text-gold' })}
                   >
@@ -146,15 +134,14 @@ export function ItemsTable({
                     {formatNumber(row.soldPerDay, t.tag)}
                   </td>
                   <td className={cell()}>{formatNumber(row.listed, t.tag)}</td>
-                  <td
-                    className={cell({ className: getChangeColor(row.vsWeek) })}
-                  >
-                    {formatChange(row.vsWeek)}
+                  <td className={cell()}><PriceChange value={row.vsWeek} /></td>
+                  <td className={cell()}>
+                    <WowheadLink itemId={row.id} itemName={row.name} className="relative z-10">Wowhead</WowheadLink>
                   </td>
                 </tr>
                 {isOpen && (
                   <tr className="border-t-0">
-                    <td colSpan={columns.length} className="p-0">
+                    <td colSpan={sortKeys.length + 1} className="p-0">
                       <div className="sticky left-0 w-[100cqw]">
                         <ItemDetails
                           row={row}

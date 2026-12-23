@@ -60,6 +60,8 @@ export interface ItemRow {
   icon: string | null;
   quality: string;
   category: Category;
+  /** Profession level needed to gather it. Null if there is no fixed one. */
+  skill: number | null;
   min: number;
   price: number;
   listed: number;

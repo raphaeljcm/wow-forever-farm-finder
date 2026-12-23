@@ -1,7 +1,6 @@
-import { Button } from '@/components/button';
 import { Input } from '@/components/input';
 import { useLocale } from '@/hooks/use-locale';
-import { categoryFilters, type Filters } from '@/lib/filters';
+import type { Filters } from '@/lib/filters';
 
 interface FilterBarProps {
   filters: Filters;
@@ -12,50 +11,35 @@ export function FilterBar({ filters, onChange }: FilterBarProps) {
   const { t } = useLocale();
 
   return (
-    <div data-slot="filter-bar" className="space-y-3">
-      <div className="flex flex-wrap gap-2" role="group" aria-label={t.type}>
-        {categoryFilters.map(category => (
-          <Button
-            key={category}
-            active={filters.category === category}
-            aria-pressed={filters.category === category}
-            onClick={() => onChange({ category })}
-          >
-            {t.categories[category]}
-          </Button>
-        ))}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-3">
+      <div data-slot="filter-bar" className="grid grid-cols-2 items-end gap-3 lg:flex lg:items-center">
         <Input
           type="search"
           placeholder={t.search}
           aria-label={t.search}
-          className="min-w-0 flex-[1_1_200px]"
+          className="min-w-0 max-lg:col-span-2 lg:flex-1"
           value={filters.search}
           onChange={event => onChange({ search: event.target.value })}
         />
-        <label className="flex items-center gap-1.5 text-muted">
+        <label className="flex gap-1.5 text-muted max-lg:flex-col lg:items-center">
           {t.units}
           <Input
             type="number"
             min={1}
-            className="w-24 text-foreground"
+            className="w-full text-foreground lg:w-24"
             value={filters.units}
             onChange={event => onChange({ units: event.target.value })}
           />
         </label>
-        <label className="flex items-center gap-1.5 text-muted">
+        <label className="flex gap-1.5 text-muted max-lg:flex-col lg:items-center">
           {t.minSold}
           <Input
             type="number"
             min={0}
-            className="w-24 text-foreground"
+            className="w-full text-foreground lg:w-24"
             value={filters.minSold}
             onChange={event => onChange({ minSold: event.target.value })}
           />
         </label>
       </div>
-    </div>
   );
 }
